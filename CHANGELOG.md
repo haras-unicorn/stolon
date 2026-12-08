@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.2](https://github.com/haras-unicorn/stolon/compare/v1.1.1...v1.1.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** nixos 26.11 ([#11](https://github.com/haras-unicorn/stolon/issues/11)) ([273a533](https://github.com/haras-unicorn/stolon/commit/273a5336b5351713295031d5606e001896455cb1))
+
 ## [1.1.1](https://github.com/haras-unicorn/stolon/compare/v1.1.0...v1.1.1) (2026-11-16)
 
 
