@@ -74,7 +74,6 @@
       {
         config = lib.mkIf config.stolon.enable {
           boot.initrd.systemd = {
-            enable = true;
             storePaths = [ chattr ];
             services.stolon-create-volumes = {
               description = "Make what newly kept paths need, from the old root";
