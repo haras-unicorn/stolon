@@ -8,7 +8,7 @@ def fail [message: string] {
   error make --unspanned { msg: $"($program): ($message)" }
 }
 
-def run [command: string, arguments: list<string>] {
+def run-command [command: string, arguments: list<string>] {
   ^$command ...$arguments
   if $env.LAST_EXIT_CODE != 0 {
     fail $"($command) failed"
@@ -122,13 +122,13 @@ def backup [
     if $repeated != $password {
       fail "the passwords differ"
     }
-    run restic ["init" "--repo" $repository]
+    run-command restic ["init" "--repo" $repository]
   }
 
   let paths = (
     $settings.volumes | each { |volume| $"($settings.target_mount)/($volume)" }
   )
-  run restic (
+  run-command restic (
     [
       "backup"
       "--repo" $repository
@@ -140,7 +140,7 @@ def backup [
 }
 
 def restore [settings: record, repository: string] {
-  run restic [
+  run-command restic [
     "restore" "latest"
     "--no-lock"
     "--repo" $repository
@@ -163,8 +163,8 @@ def transfer [
   mkdir $settings.target_mount $settings.repository_mount
   let btrfs_device = (open-target $settings $target $root_partition $piped)
   # subvol=/ is the top of the filesystem, where every subvolume shows up.
-  run mount ["-o" $"subvol=/,($target_mode)" $btrfs_device $settings.target_mount]
-  run mount ["-o" $repository_mode $backup_partition $settings.repository_mount]
+  run-command mount ["-o" $"subvol=/,($target_mode)" $btrfs_device $settings.target_mount]
+  run-command mount ["-o" $repository_mode $backup_partition $settings.repository_mount]
 
   for volume in $settings.volumes {
     if ($"($settings.target_mount)/($volume)" | path type) != "dir" {
@@ -208,8 +208,8 @@ def migrate [
   piped,
 ] {
   mkdir $settings.target_mount $settings.repository_mount
-  run mount ["-t" "tmpfs" "-o" "mode=0755" "tmpfs" $settings.target_mount]
-  run mount ["-o" "rw" $backup_partition $settings.repository_mount]
+  run-command mount ["-t" "tmpfs" "-o" "mode=0755" "tmpfs" $settings.target_mount]
+  run-command mount ["-o" "rw" $backup_partition $settings.repository_mount]
   for volume in $settings.volumes {
     mkdir $"($settings.target_mount)/($volume)"
   }
@@ -224,7 +224,7 @@ def migrate [
       mkdir ($destination | path dirname)
       touch $destination
     }
-    run mount ["-o" "bind,ro" $source $destination]
+    run-command mount ["-o" "bind,ro" $source $destination]
     null
   } | compact)
 

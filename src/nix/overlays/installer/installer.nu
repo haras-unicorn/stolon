@@ -1091,7 +1091,7 @@ def change [command: string, arguments: list<string>] {
   if $dry_run {
     would-run $command $arguments
   } else {
-    run $command $arguments
+    run-command $command $arguments
   }
 }
 
@@ -1100,7 +1100,7 @@ def would-run [command: string, arguments: list<string>] {
   print $"(ansi yellow_bold)Would run:(ansi reset) ($line)"
 }
 
-def run [command: string, arguments: list<string>] {
+def run-command [command: string, arguments: list<string>] {
   try {
     ^$command ...$arguments
   } catch {
