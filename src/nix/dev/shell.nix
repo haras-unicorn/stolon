@@ -317,7 +317,7 @@
         # Sets `NU_LIB_DIRS`, so editors find what the scripts `use`.
         nushell = {
           enable = true;
-          libraries = [ "assets" ];
+          libraries = [ "src/nu" ];
         };
 
         editorconfig = {
