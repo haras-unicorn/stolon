@@ -7,7 +7,7 @@
     home-manager.url = "github:nix-community/home-manager/release-26.11";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
-    haraspkgs.url = "github:haras-unicorn/haraspkgs/v1.7.0";
+    haraspkgs.url = "github:haras-unicorn/haraspkgs/v2.0.0";
     haraspkgs.inputs.nixpkgs.follows = "nixpkgs";
     haraspkgs.inputs.home-manager.follows = "home-manager";
 

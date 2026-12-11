@@ -1,4 +1,4 @@
-{ selfLib, inputs, ... }:
+{ selfLib, ... }:
 
 {
   self.devShells.default = {
@@ -158,16 +158,16 @@
             "regid"
             "gpgsig"
             "ngpgsig"
+            "nixpak"
+            "Pgid"
           ];
         };
-
-        harasPackages = (pkgs.extend inputs.haraspkgs.overlays.default).harasPackages;
 
         # The module also pulls in the disko and impermanence modules, which
         # are documented by their own projects, so only the options under
         # `stolon` are kept. They set NixOS options that a bare module
         # evaluation does not declare, so that check is off.
-        optionsDocs = harasPackages.mkOptionsDocs {
+        optionsDocs = pkgs.harasPackages.mkOptionsDocs {
           modules = [
             { _module.check = false; }
             selfLib.nixosModules.options
@@ -246,6 +246,7 @@
         hxWrapped = pkgs.harasPackages.makeBubblewrapWrapper {
           name = "hx";
           package = pkgs.helix;
+          nixpakModule.bubblewrap.sharePgid = true;
           files = {
             "~/.cache/helix" = {
               mode = "rw";
