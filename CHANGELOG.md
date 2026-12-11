@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/haras-unicorn/stolon/compare/v1.1.2...v1.2.0) (2026-12-11)
+
+
+### Features
+
+* arbitrary gcroot collector, haraspkgs update ([#13](https://github.com/haras-unicorn/stolon/issues/13)) ([6ec4562](https://github.com/haras-unicorn/stolon/commit/6ec45622ac009b37e282a39868e1158b3ba93730))
+
 ## [1.1.2](https://github.com/haras-unicorn/stolon/compare/v1.1.1...v1.1.2) (2026-12-08)
 
 
