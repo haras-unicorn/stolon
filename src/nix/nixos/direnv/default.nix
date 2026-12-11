@@ -25,6 +25,7 @@
             pkgs.util-linux
             config.nix.package
           ];
+          libraries = [ ../../../../assets ];
           text = harasPackages.renderMustacheText {
             name = "stolon-direnv-gcroots";
             text = builtins.readFile ./cleanup.nu;

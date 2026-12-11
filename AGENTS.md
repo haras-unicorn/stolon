@@ -45,6 +45,10 @@ and haraspkgs builds `nixosModules.default` from the rest.
   `STOLON_INSTALLER_FAKE` skip or fake what is in EXT, and `testInstaller` fakes
   by default, with the machines of `self.lib.installer.fakes`. `testImage` is
   the image with `testInstaller`.
+- `assets/` holds what more than one module uses. A Nushell library there is
+  given to a script with the `libraries` of `writeNushellApplication`, and the
+  dev shell puts the folder in `NU_LIB_DIRS`, so editors find it too.
+  `gcroots.nu` is what the gcroot cleanups share.
 - `src/nix/tests/` holds the integration tests, which are NixOS VM tests. Boot
   tests go through the disko test library. Everything else goes through
   `self.nixosTests`.
