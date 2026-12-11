@@ -20,7 +20,9 @@
         cleanup = harasPackages.writeNushellApplication {
           name = "stolon-direnv-gcroots";
           runtimeInputs = [
+            pkgs.coreutils
             pkgs.git
+            pkgs.util-linux
             config.nix.package
           ];
           text = harasPackages.renderMustacheText {

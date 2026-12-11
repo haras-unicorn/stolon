@@ -129,7 +129,9 @@ the `stolon.device` it names, so a disk prepared in another computer keeps its
 Nix garbage is collected daily, with the retention set by `stolon.gc`. A second
 daily service removes the gcroots of `direnv` projects whose git `HEAD` has not
 moved for as long as that retention, so old project environments do not pile up
-on a drive with no spare room.
+on a drive with no spare room. That service runs as root, but does everything in
+a project as the project's owner, since the git config of a repository can make
+git run any program.
 
 ### Trim
 

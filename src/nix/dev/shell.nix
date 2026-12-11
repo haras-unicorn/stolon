@@ -153,6 +153,11 @@
             "unheld"
             "filesize"
             "shlex"
+            "setpriv"
+            "reuid"
+            "regid"
+            "gpgsig"
+            "ngpgsig"
           ];
         };
 

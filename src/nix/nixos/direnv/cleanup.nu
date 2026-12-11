@@ -1,7 +1,8 @@
 def last-head-move [project: string] {
   let result = (
-    ^git -c "safe.directory=*" -C $project log --walk-reflogs --date=unix --max-count=1 --format=%gd HEAD |
-    complete
+    as-owner $project [
+      git -C $project log --walk-reflogs --date=unix --max-count=1 --format=%gd HEAD
+    ]
   )
   if $result.exit_code != 0 {
     return null
@@ -50,7 +51,23 @@ def main [] {
 
     if $moved < $cutoff {
       print $"removing the gcroot of ($project)"
-      rm --force $link
+      let removed = (as-owner $project [rm --force $link])
+      if $removed.exit_code != 0 {
+        print --stderr $"could not remove ($link): ($removed.stderr | str trim)"
+      }
     }
   }
+}
+
+# This runs as root, and a project belongs to whoever can change it. Its git
+# config can make git start any program, and its folders can be swapped for
+# links, so whatever happens in a project happens with its owner's rights. Git
+# also refuses a repository that is not its owner's.
+def as-owner [project: string, command: list<string>] {
+  let owner = (^stat --format "%u %g" $project | str trim | split row " ")
+  (
+    ^setpriv --reuid ($owner | get 0) --regid ($owner | get 1) --clear-groups
+      -- ...$command |
+    complete
+  )
 }
