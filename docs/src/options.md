@@ -149,8 +149,10 @@ true
 
 ## stolon\.gc\.retentionDays
 
-How many days to keep old generations\. The direnv environments of a project are
-also removed once its git history has not moved for this many days\.
+How many days to keep old generations\. The direnv environments and `nix build`
+results of a project are also removed once its git history has not moved for
+this many days\. A result is anything in a git repository whose name starts with
+`result`, or that is in a folder whose name does\.
 
 _Type:_ positive integer, meaning >0
 

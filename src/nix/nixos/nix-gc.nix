@@ -5,6 +5,11 @@
       { config, lib, ... }:
       let
         cfg = config.stolon.gc;
+
+        cleanups = [
+          "stolon-direnv-gcroots.service"
+          "stolon-result-gcroots.service"
+        ];
       in
       lib.mkIf (config.stolon.enable && cfg.enable) {
         nix.gc = {
@@ -15,10 +20,10 @@
         };
 
         # Wants and after, so the collection runs once the stale roots are
-        # gone, and still runs when the cleanup fails.
+        # gone, and still runs when a cleanup fails.
         systemd.services.nix-gc = {
-          wants = [ "stolon-direnv-gcroots.service" ];
-          after = [ "stolon-direnv-gcroots.service" ];
+          wants = cleanups;
+          after = cleanups;
         };
       };
   };

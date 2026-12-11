@@ -24,7 +24,7 @@ export def remove-inactive-gcroots [
     }
 
     if $moved < $cutoff {
-      print $"removing the gcroot of ($project)"
+      print $"removing the gcroot ($link)"
       let removed = (as-owner $project [rm --force $link])
       if $removed.exit_code != 0 {
         print --stderr $"could not remove ($link): ($removed.stderr | str trim)"
@@ -46,7 +46,8 @@ def gcroot-links [] {
     parse "{link} -> {path}" |
     get link |
     each { |link| $link | str trim --char '"' } |
-    uniq
+    uniq |
+    where { |link| ($link | path type) == "symlink" }
   )
 }
 

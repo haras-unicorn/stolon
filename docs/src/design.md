@@ -126,12 +126,12 @@ the `stolon.device` it names, so a disk prepared in another computer keeps its
 
 ### Garbage collection
 
-Nix garbage is collected daily, with the retention set by `stolon.gc`. A second
-daily service removes the gcroots of `direnv` projects whose git `HEAD` has not
-moved for as long as that retention, so old project environments do not pile up
-on a drive with no spare room. That service runs as root, but does everything in
-a project as the project's owner, since the git config of a repository can make
-git run any program.
+Nix garbage is collected daily, with the retention set by `stolon.gc`. Before
+that, two services remove gcroots of projects whose git `HEAD` has not moved for
+as long as that retention, so old builds do not pile up on a drive with no spare
+room: one for `direnv` environments, and one for the `result` links of
+`nix build`. They run as root, but do everything in a project as the project's
+owner, since the git config of a repository can make git run any program.
 
 ### Trim
 

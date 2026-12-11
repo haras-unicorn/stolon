@@ -23,6 +23,15 @@
           """)
         '';
 
+        # A gcroot at the given path, as `nix build` makes for what it builds.
+        gcroot = name: path: ''
+          machine.succeed("""
+            mkdir -p "$(dirname ${path})"
+            ln -s "$(readlink /run/current-system)" ${path}
+            ln -s ${path} ${roots}/${name}
+          """)
+        '';
+
         # Makes the git config of a project start a program that writes down
         # who ran it. HEAD gets a commit that looks signed, so that reading the
         # log calls the program to check the signature.
@@ -53,6 +62,7 @@
               selfLib.nixosModules.options
               selfLib.nixosModules.nix-gc
               selfLib.nixosModules.direnv
+              selfLib.nixosModules.nix-build
             ];
 
             stolon.enable = true;
@@ -69,10 +79,23 @@
           ${project "fresh" "2099-01-01T00:00:00"}
           ${project "hostile" "2020-01-01T00:00:00"}
           ${hostile "hostile" "2020-01-01T00:00:00"}
+          ${project "result-repo" "2020-01-01T00:00:00"}
+          ${gcroot "top" "/projects/stale/result"}
+          ${gcroot "named" "/projects/stale/docs/result-doc"}
+          ${gcroot "inside" "/projects/stale/results/nested/system"}
+          ${gcroot "other" "/projects/stale/system"}
+          ${gcroot "repo" "/projects/result-repo/system"}
+          ${gcroot "active" "/projects/fresh/result"}
+          ${gcroot "loose" "/projects/loose/result"}
           machine.succeed("chown -R alice: /projects")
           machine.succeed("ln -s \"$(readlink /run/current-system)\" ${roots}/unrelated")
 
           machine.succeed("systemctl start stolon-direnv-gcroots.service")
+
+          with subtest("the direnv cleanup leaves results alone"):
+              machine.succeed("test -L /projects/stale/result")
+
+          machine.succeed("systemctl start stolon-result-gcroots.service")
 
           with subtest("the gcroot of an inactive project is removed"):
               machine.fail("test -L /projects/stale/.direnv/flake-profile-stale")
@@ -90,8 +113,23 @@
               machine.succeed("test -L ${roots}/fresh")
               machine.succeed("test -L ${roots}/unrelated")
 
-          with subtest("the collection waits for the cleanup"):
-              machine.succeed("systemctl show nix-gc.service --property=After | grep -q stolon-direnv-gcroots")
+          with subtest("the results of an inactive project are removed"):
+              machine.fail("test -L /projects/stale/result")
+              machine.fail("test -L /projects/stale/docs/result-doc")
+              machine.fail("test -L /projects/stale/results/nested/system")
+
+          with subtest("other gcroots and results elsewhere stay"):
+              machine.succeed("test -L /projects/stale/system")
+              machine.succeed("test -L /projects/result-repo/system")
+              machine.succeed("test -L /projects/fresh/result")
+              machine.succeed("test -L /projects/loose/result")
+
+          with subtest("the collection waits for the cleanups"):
+              for cleanup in ["direnv", "result"]:
+                  machine.succeed(
+                      "systemctl show nix-gc.service --property=After"
+                      f" | grep -q stolon-{cleanup}-gcroots"
+                  )
         '';
       };
   };
