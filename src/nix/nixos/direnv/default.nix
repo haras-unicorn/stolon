@@ -13,6 +13,8 @@
       let
         cfg = config.stolon.gc;
 
+        enabled = config.stolon.enable && cfg.enable && config.nix.gc.automatic;
+
         # NixOS tests do not allow overlays on their machines, so haraspkgs is
         # applied to the package set here and not through `nixpkgs.overlays`.
         harasPackages = (pkgs.extend inputs.haraspkgs.overlays.default).harasPackages;
@@ -34,9 +36,13 @@
         };
       in
       {
-        config = lib.mkIf (config.stolon.enable && cfg.enable) {
+        config = lib.mkIf enabled {
           systemd.services.stolon-direnv-gcroots = {
             description = "Remove the gcroots of inactive direnv projects";
+            # Wanted and before, so the collection runs once the stale roots
+            # are gone, and still runs when this fails.
+            wantedBy = [ "nix-gc.service" ];
+            before = [ "nix-gc.service" ];
             serviceConfig = {
               Type = "oneshot";
               ExecStart = lib.getExe cleanup;

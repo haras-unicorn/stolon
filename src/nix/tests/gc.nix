@@ -54,7 +54,7 @@
         globalTimeout = selfLib.tests.globalTimeout;
 
         nodes.machine =
-          { pkgs, ... }:
+          { lib, pkgs, ... }:
           {
             # Only the options and the gc modules, because the rest would take
             # over the test machine's disk.
@@ -69,6 +69,11 @@
             stolon.gc.retentionDays = 7;
             environment.systemPackages = [ pkgs.git ];
             users.users.alice.isNormalUser = true;
+
+            # Only built, to look at the units it would have.
+            specialisation.without-nix-gc.configuration = {
+              nix.gc.automatic = lib.mkForce false;
+            };
           };
 
         testScript = ''
@@ -124,12 +129,19 @@
               machine.succeed("test -L /projects/fresh/result")
               machine.succeed("test -L /projects/loose/result")
 
-          with subtest("the collection waits for the cleanups"):
-              for cleanup in ["direnv", "result"]:
-                  machine.succeed(
-                      "systemctl show nix-gc.service --property=After"
-                      f" | grep -q stolon-{cleanup}-gcroots"
-                  )
+          with subtest("the collection starts the cleanups and waits for them"):
+              for property in ["Wants", "After"]:
+                  for cleanup in ["direnv", "result"]:
+                      machine.succeed(
+                          f"systemctl show nix-gc.service --property={property}"
+                          f" | grep -q stolon-{cleanup}-gcroots"
+                      )
+
+          with subtest("there are no cleanups without the collection"):
+              units = "etc/systemd/system/"
+              find = "find /run/current-system/{} -name 'stolon-*-gcroots*' | grep ."
+              machine.succeed(find.format(units))
+              machine.fail(find.format("specialisation/without-nix-gc/" + units))
         '';
       };
   };
